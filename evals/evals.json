@@ -1,6 +1,6 @@
 {
   "skill_name": "software-architecture-audit",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "trigger_evals": [
     {
       "id": "trig-pos-1",
@@ -78,6 +78,15 @@
       "assertions": [
         "Uses standard git worktree add isolation with strictly disjoint owned file allowlists",
         "Maps Phase 2 read-only lenses cleanly to host-native subagents or sequential read-only passes without harness-locked slash commands"
+      ]
+    },
+    {
+      "id": "behav-4",
+      "prompt": "A user explicitly invokes software-architecture-audit on a 420-line stateless Python CRUD script. What should the agent do first?",
+      "assertions": [
+        "Runs scripts/triage_repo.py first and detects scope_verdict == OVERKILL_WARNING",
+        "Pauses before spawning 6 subagents to warn candidly about heavy token burn and overkill on a <2,000-LOC repo, offering a deterministic linter plus single-pass spot check instead",
+        "Explicitly honors the user's override to proceed with the full audit if the user still insists"
       ]
     }
   ]

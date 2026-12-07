@@ -225,10 +225,32 @@ def triage_repository(root: pathlib.Path, line_limit: int) -> dict[str, object]:
         reverse=True,
     )[:10]
 
+    if total_loc >= 8000 or len(oversized_files) > 0 or total_unsafe >= 25:
+        scope_verdict = "FULL_6_PLUS_1"
+        scope_advice = (
+            "Matches target battlefield (>=8,000 LOC, >1,500-line god-files, or dense FFI/unsafe). "
+            "Proceed with full 6+1 Single-Lens Audit + 2-Stage Hybrid execution."
+        )
+    elif total_loc < 2000 and len(oversized_files) == 0 and total_unsafe < 10:
+        scope_verdict = "OVERKILL_WARNING"
+        scope_advice = (
+            f"Small repo ({total_loc:,} LOC, 0 oversized files). Running 6+1 parallel subagents + "
+            "worktrees is heavy on tokens and likely overkill; warn the user and suggest a deterministic "
+            "linter + 1-pass spot check first, while honoring an explicit override if they still want full mode."
+        )
+    else:
+        scope_verdict = "LITE_SINGLE_PASS"
+        scope_advice = (
+            f"Mid-sized repo ({total_loc:,} LOC, 0 oversized files). Default to a focused single-agent "
+            "pass across the 2-3 highest-risk lenses unless the user explicitly asks for full 6+1."
+        )
+
     return {
         "repo": str(root),
         "line_limit": line_limit,
         "summary": {
+            "scope_verdict": scope_verdict,
+            "scope_advice": scope_advice,
             "source_files": files_scanned,
             "total_loc": total_loc,
             "rust_files": rust_files,
@@ -256,6 +278,7 @@ def print_report(report: dict[str, object]) -> None:
     s = report["summary"]
     assert isinstance(s, dict)
     print(f"=== Architecture Triage: {report['repo']} ===")
+    print(f"Scope verdict: {s['scope_verdict']} — {s['scope_advice']}")
     print(
         f"Source files: {s['source_files']} | Total LOC: {s['total_loc']:,} "
         f"(Rust: {s['rust_files']} files, {s['rust_loc']:,} LOC)"

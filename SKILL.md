@@ -12,7 +12,7 @@ license: MIT
 compatibility: Works across Claude Code, Codex, Cursor, Gemini CLI, and Antigravity. Optional Python 3.11+ for scripts/triage_repo.py.
 metadata:
   author: stantheman0128
-  version: "1.1.0"
+  version: "1.1.1"
 allowed-tools: Read Grep Glob Bash(git:*) Bash(python:*)
 ---
 
@@ -50,7 +50,10 @@ A sharp, language-agnostic **architecture surgery & multi-agent refactoring prot
 
 ### Phase 1 — Baseline Deterministic Toolbelt & Architecture Triage (Pillars 1 & 2)
 Inspect the repository read-only against [principal-general-dimensions.md](./references/principal-general-dimensions.md) (Deterministic Toolbelt + Pillars 1–2):
-1. **0-Token Automated Triage First**: Run `python -B scripts/triage_repo.py <repo_root>` for instant baseline measurements of production file line ceilings (`<= 1,500` lines), safety boundaries (`unsafe` vs. `// SAFETY:` comments and `#![forbid(unsafe_code)]`), stringly-typed error boundaries (`Result<_, String>`, `let _ =`), explicit `MAX_*` ceilings, CI workflow presence, and Zero-PII hygiene.
+1. **0-Token Automated Triage & Scope/Token-Cost Gate First**: Run `python -B scripts/triage_repo.py <repo_root>` for instant baseline measurements (`total_loc`, production file line ceilings `<= 1,500`, `unsafe` vs. `// SAFETY:` & `#![forbid(unsafe_code)]`, `Result<_, String>` / `let _ =`, `MAX_*` ceilings, CI presence, Zero-PII, and **`scope_verdict`**):
+   - **`OVERKILL_WARNING`** (`< 2,000` LOC, zero oversized god-files, low `unsafe`/FFI density): **Do NOT silently spawn 6 subagents, and do NOT hard-block a user who explicitly insists.** Pause before Phase 2, show the measured LOC and file count, warn candidly that launching the full `6 + 1` multi-agent audit + worktree pipeline on a small codebase will burn heavy tokens for marginal gain (an armored tanker truck for a corner-store errand), and recommend running a deterministic linter plus a compact single-pass spot check instead. **If the user explicitly confirms or insists on running the full audit anyway, honor their choice and proceed.**
+   - **`LITE_SINGLE_PASS`** (`2,000–7,999` LOC without `> 1,500`-line god-files): Default to a focused single-agent pass across the 2–3 highest-risk lenses without multi-worktree ceremony unless the user explicitly asks for full `6 + 1`.
+   - **`FULL_6_PLUS_1`** (`>= 8,000` LOC, any production file `> 1,500` lines, or high FFI/`unsafe`/stateful concurrency density): Proceed directly into Phase 2 (`6 + 1` parallel single-lens audit).
 2. **Deterministic Toolbelt Pass**: Run applicable 0-token tools from the **6-Family Deterministic Toolbelt** (compiler/AST linter with warnings denied, dead-code/unused-dep/cycle detector, sanitizer if available) and inspect `[lints]` strictness so LLM lenses focus exclusively on runtime & architectural invariants.
 3. **Architecture & Risk Inventory**: Map high-contention shared files vs. file-disjoint domain modules, plus cold-start paths, resource-starvation degradation tiers, test coverage on critical seams, and automated CI gates.
 
