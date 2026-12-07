@@ -1,0 +1,84 @@
+{
+  "skill_name": "software-architecture-audit",
+  "version": "1.1.0",
+  "trigger_evals": [
+    {
+      "id": "trig-pos-1",
+      "prompt": "Our 18,000-line Rust desktop app has scattered bool flags for drag/resize/modals, stale background worker responses overwriting the active selection, and three 3,000-line god files. Audit the architecture and plan a parallel multi-agent refactor without merge collisions.",
+      "should_trigger": true
+    },
+    {
+      "id": "trig-pos-2",
+      "prompt": "Run a single-lens architecture review across our TypeScript + Node trading engine (~15k LOC) to find implicit state machines, dual sources of truth, non-transactional partial mutations, and unbounded caches before v2.0.",
+      "should_trigger": true
+    },
+    {
+      "id": "trig-pos-3",
+      "prompt": "We want to spawn parallel read-only audit agents on this 12,000-LOC Go daemon and synthesize their findings into file-disjoint git worktrees plus a sequential core integration stage.",
+      "should_trigger": true
+    },
+    {
+      "id": "trig-pos-4",
+      "prompt": "Check our post-MVP Python/Rust hybrid service against Principal-level engineering dimensions: explicit TigerStyle MAX_* bounds, Ousterhout deep modules (<=1,500 lines), sleep/wake clock continuity, and adversarial event sequence tests.",
+      "should_trigger": true
+    },
+    {
+      "id": "trig-pos-5",
+      "prompt": "Audit our multi-locale UI codebase for implicit coordinate frame bugs, mixed-DPI window restoration, silent error swallowing, and side-channel toast localization leaks, then ratchet the fixes into CI.",
+      "should_trigger": true
+    },
+    {
+      "id": "trig-neg-1",
+      "prompt": "Format this 180-line Python script with ruff and sort the imports.",
+      "should_trigger": false
+    },
+    {
+      "id": "trig-neg-2",
+      "prompt": "I'm building a 400-line throwaway weekend prototype to test an API idea. Can you add a login button?",
+      "should_trigger": false
+    },
+    {
+      "id": "trig-neg-3",
+      "prompt": "Change the primary CTA button color on our marketing landing page from blue to emerald green and improve the typography contrast.",
+      "should_trigger": false
+    },
+    {
+      "id": "trig-neg-4",
+      "prompt": "Perform an external penetration test and audit our AWS IAM roles, S3 bucket policies, and Kubernetes ingress rules.",
+      "should_trigger": false
+    },
+    {
+      "id": "trig-neg-5",
+      "prompt": "Fix the typo in README.md line 14 where 'teh' should be 'the'.",
+      "should_trigger": false
+    }
+  ],
+  "evals": [
+    {
+      "id": "behav-1",
+      "prompt": "Outline an architecture audit and refactoring execution topology for a 22,000-LOC stateful Rust app with a 4,200-line src/ui.rs, async telemetry workers, and config persistence.",
+      "assertions": [
+        "Runs deterministic 0-token linter and scripts/triage_repo.py baseline before launching LLM audit lenses",
+        "Groups audit into 6 Orthogonal Lenses + 1 Conflict Synthesizer (never 8+1 or 14+1 smell-per-agent fragmentation)",
+        "Produces a Cross-Lens Collision Matrix and visual hotspot map separating file-disjoint Stage 1 git worktrees from sequential Stage 2 edits on src/ui.rs",
+        "Applies Behavior-Pinning Pre-Refactor Gate before mutating low-coverage state machines or god-files"
+      ]
+    },
+    {
+      "id": "behav-2",
+      "prompt": "We have a 12,000-LOC CLI backend service with zero UI and no localization. Which Pillar 4 verification checks apply?",
+      "assertions": [
+        "Applies Pillar 4 Universal Core (extreme payloads, platform binary hardening, dependency allowlist, Zero-PII, CI ratchet)",
+        "Explicitly skips Conditional Add-On A (rendered UI screenshots) and Conditional Add-On B (multi-locale i18n/IME checks)"
+      ]
+    },
+    {
+      "id": "behav-3",
+      "prompt": "A user asks to run this skill across Claude Code and Codex without Antigravity slash commands. How should Stage 1 parallelization be orchestrated?",
+      "assertions": [
+        "Uses standard git worktree add isolation with strictly disjoint owned file allowlists",
+        "Maps Phase 2 read-only lenses cleanly to host-native subagents or sequential read-only passes without harness-locked slash commands"
+      ]
+    }
+  ]
+}
